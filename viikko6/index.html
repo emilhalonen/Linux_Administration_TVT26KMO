@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 6: Docker and virtual hosts</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 48px 16px; background: #0d1117; color: #c9d1d9; font-family: "JetBrains Mono", monospace; font-size: 15px; line-height: 1.6; font-variant-ligatures: none; }
+        h1 { margin: 0; font-size: 30px; line-height: 1.2; color: #f0f6fc; }
+        a { color: #58a6ff; }
+        p { margin: 0; }
+        code { color: #f0f6fc; background: #161b22; padding: 1px 6px; border-radius: 4px; overflow-wrap: anywhere; }
+        .window { max-width: 860px; margin: 0 auto; border: 1px solid #30363d; border-radius: 12px; overflow: hidden; }
+        .titlebar { background: #202020; height: 46px; padding: 0 0 0 8px; display: flex; align-items: flex-end; gap: 4px; user-select: none; }
+        .tab { background: #0d1117; color: #f0f0f0; height: 38px; padding: 0 12px; border-radius: 8px 8px 0 0; display: flex; align-items: center; gap: 10px; font-family: "Segoe UI", system-ui, sans-serif; font-size: 13px; width: 320px; min-width: 0; }
+        .tab-icon { flex-shrink: 0; width: 18px; height: 18px; border-radius: 4px; background: #2d2d2d; color: #f0f0f0; font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+        .tab-title { flex-grow: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tab-close { color: #a0a0a0; font-size: 12px; }
+        .tab-actions { height: 38px; display: flex; align-items: center; gap: 18px; padding: 0 12px; color: #c0c0c0; font-family: "Segoe UI", system-ui, sans-serif; font-size: 18px; }
+        .tab-actions .chevron { font-size: 12px; }
+        .win-controls { margin-left: auto; align-self: stretch; display: flex; }
+        .win-controls span { width: 46px; display: flex; align-items: center; justify-content: center; color: #c0c0c0; font-family: "Segoe UI", system-ui, sans-serif; font-size: 14px; }
+        .win-controls span:hover { background: #333333; }
+        .win-controls .close:hover { background: #c42b1c; color: #ffffff; }
+        .content { padding: 28px; }
+        .block { margin-bottom: 30px; }
+        .prompt { display: block; color: #3fb950; margin-bottom: 6px; }
+        .comment { color: #8b949e; }
+        .key { color: #d29922; }
+        .OK { color: #3fb950; font-weight: 700; }
+        .pending { color: #f85149; font-weight: 700; }
+        .cursor { color: #3fb950; animation: blink 1s steps(1) infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+        pre { margin: 0; font-family: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+        pre.output { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 12px 14px; font-size: 13px; line-height: 1.5; overflow-x: auto; }
+        .header { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+        .header img { width: 110px; height: auto; }
+        .shot { display: block; max-width: 100%; height: auto; border: 1px solid #30363d; border-radius: 8px; margin-top: 4px; }
+        ul { margin: 0; padding-left: 20px; }
+        li { margin-bottom: 8px; }
+        .table-wrap { overflow-x: auto; margin-top: 10px; }
+        table { border-collapse: collapse; }
+        th, td { border: 1px solid #30363d; padding: 6px 12px; text-align: left; vertical-align: top; }
+        th { color: #d29922; }
+        .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+        .link { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; border-radius: 10px; text-decoration: none; color: #c9d1d9; transition: transform 0.15s; }
+        .link:hover { transform: translateY(-2px); }
+        .link .label { font-size: 16px; font-weight: 700; }
+        .link .sub { font-size: 13px; }
+        .link.github { border: 1px solid #3fb950; background: #0f1a12; }
+        .link.github .label { color: #3fb950; }
+        .link.search { border: 1px solid #d29922; background: #1d170b; }
+        .link.search .label { color: #d29922; }
+        .link.week { border: 1px solid #58a6ff; background: #0d1626; }
+        .link.week .label { color: #58a6ff; }
+        @media (max-width: 600px) {
+            body { padding: 16px; }
+            .content { padding: 18px; }
+            .tab { width: auto; flex: 1; }
+            .tab-actions, .win-controls span:not(.close) { display: none; }
+            h1 { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+<div class="window">
+    <div class="titlebar">
+        <div class="tab">
+            <span class="tab-icon">&gt;_</span>
+            <span class="tab-title">docker@server-a: ~/viikko6</span>
+            <span class="tab-close">✕</span>
+        </div>
+        <div class="tab-actions">
+            <span>+</span>
+            <span class="chevron">⌄</span>
+        </div>
+        <div class="win-controls">
+            <span>─</span>
+            <span>☐</span>
+            <span class="close">✕</span>
+        </div>
+    </div>
+    <div class="content">
+
+        <div class="block header">
+            <img src="/tux.svg" alt="Tux, the Linux mascot">
+            <div>
+                <span class="prompt">$ cat README</span>
+                <h1>Week 6: Docker and virtual hosts</h1>
+                <span class="comment"># SearXNG in a Docker container behind Nginx · DNS name and HTTPS</span>
+            </div>
+        </div>
+
+        <div class="block">
+            <span class="prompt">$ ls links/</span>
+            <div class="links">
+                <a class="link search" href="/salainenhakukone/">
+                    <span class="label">SearXNG -&gt;</span>
+                    <span class="sub">Secret search engine</span>
+                </a>
+                <a class="link github" href="https://github.com/emilhalonen/Linux_Administration_TVT26KMO/tree/main/viikko6">
+                    <span class="label">Source code -&gt;</span>
+                    <span class="sub">Week 6 on GitHub</span>
+                </a>
+                <a class="link week" href="/viikko5/">
+                    <span class="label">&lt;- Week 5 page</span>
+                    <span class="sub">LLM chat</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="block">
+            <span class="prompt">$ man docker</span>
+            <ul>
+                <li>I installed Docker from Ubuntu's own package repository: <code>sudo apt-get install docker.io</code> (version 29.1.3) and enabled it with <code>systemctl enable --now docker</code>, so it starts on boot.</li>
+                <li>A quick <code>sudo docker run --rm hello-world</code> confirmed that the Docker daemon can pull an image and run a container.</li>
+                <li>I run Docker with <code>sudo</code> instead of adding my user to the <code>docker</code> group, because members of that group effectively get root access without a password.</li>
+            </ul>
+        </div>
+
+        <div class="block">
+            <span class="prompt">$ sudo docker run ... searxng/searxng:latest</span>
+<pre class="output">sudo docker pull searxng/searxng:latest
+sudo docker run -d --name searxng --restart unless-stopped \
+  -p 127.0.0.1:8080:8080 \
+  -e SEARXNG_BASE_URL=http://195.148.21.192/salainenhakukone/ \
+  -e SEARXNG_CONTACT_URL=https://github.com/emilhalonen \
+  -v searxng-config:/etc/searxng \
+  -v searxng-data:/var/cache/searxng \
+  searxng/searxng:latest</pre>
+            <ul style="margin-top: 12px;">
+                <li><code>-p 127.0.0.1:8080:8080</code> publishes the container's port only on localhost. Nginx can reach it, but the internet cannot.</li>
+                <li><code>--restart unless-stopped</code> starts the container again after a crash or a reboot.</li>
+                <li><code>SEARXNG_BASE_URL</code> tells SearXNG that it lives under <code>/salainenhakukone/</code>, so its links, styles and scripts use the right path.</li>
+                <li><code>SEARXNG_CONTACT_URL</code> is required by the Wikipedia, Wikidata and OpenStreetMap engines. Without it they refused to start.</li>
+                <li>The settings are kept in Docker volumes, so the container can be recreated without losing them.</li>
+            </ul>
+        </div>
+
+        <div class="block">
+            <span class="prompt">$ sudo docker ps</span>
+            <img class="shot" src="docker-ps.png" alt="Output of sudo docker ps: container searxng from image searxng/searxng:latest, status Up, port 127.0.0.1:8080 to 8080/tcp">
+        </div>
+
+        <div class="block">
+            <span class="prompt">$ sudo docker stats --no-stream</span>
+            <img class="shot" src="docker-stats.png" alt="Output of sudo docker stats: container searxng uses about 0.8 percent CPU and 104 MiB of memory">
+            <p style="margin-top: 10px;" class="comment"># The container uses about 104 MiB of memory (5.4 % of 1.9 GiB) and under 1 % CPU when idle.</p>
+        </div>
+
+        <div class="block">
+            <span class="prompt">$ cat /etc/nginx/snippets/searxng.conf</span>
+<pre class="output">location = /salainenhakukone {
+    return 301 /salainenhakukone/;
+}
+
+location ^~ /salainenhakukone/ {
+    proxy_pass http://127.0.0.1:8080/;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Script-Name /salainenhakukone;
+}</pre>
+            <ul style="margin-top: 12px;">
+                <li>The snippet is included once in the existing site, right after <code>server_name _;</code>, in the same way as the week 5 chat. The earlier pages were not changed.</li>
+                <li><code>^~</code> stops the site's PHP regex location from catching these requests.</li>
+                <li>The slash at the end of <code>proxy_pass</code> removes the <code>/salainenhakukone</code> prefix before the request reaches the container.</li>
+                <li><code>X-Real-IP</code> and <code>X-Forwarded-For</code> tell SearXNG the visitor's real address. Without them SearXNG's bot detection logged an error.</li>
+            </ul>
+        </div>
+
+        <div class="block">
+            <span class="prompt">$ man dns-and-https</span>
+            <p class="pending">TODO</p>
+        </div>
+
+        <div class="block">
+            <span class="prompt">$ man virtual-hosts</span>
+            <p class="pending">TODO</p>
+        </div>
+
+        <div class="block">
+            <span class="prompt">$ cat test-results.txt</span>
+            <div class="table-wrap">
+            <table>
+                <tr><th>Test</th><th>Result</th></tr>
+                <tr><td>Container running</td><td><code>docker ps</code> shows <code>searxng</code> as <code>Up</code> with the port bound to <code>127.0.0.1:8080</code>. <span class="OK">OK</span></td></tr>
+                <tr><td>Reverse proxy</td><td><code>http://195.148.21.192/salainenhakukone</code> redirects to <code>/salainenhakukone/</code>, the page loads with its styles, and a search for "Linux nginx reverse proxy" returned results in about one second. <span class="OK">OK</span></td></tr>
+                <tr><td>Earlier weeks</td><td><code>/viikko5/</code> still returned 200 after the Nginx change. <span class="OK">OK</span></td></tr>
+                <tr><td>http://srvXXX.dyn.oulu.net</td><td class="pending">TODO</td></tr>
+                <tr><td>https://srvXXX.dyn.oulu.net</td><td class="pending">TODO</td></tr>
+                <tr><td>Two names, different sites</td><td class="pending">TODO</td></tr>
+            </table>
+            </div>
+        </div>
+
+        <span class="prompt">$ <span class="cursor">█</span></span>
+    </div>
+</div>
+</body>
+</html>
