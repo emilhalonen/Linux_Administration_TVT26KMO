@@ -199,6 +199,7 @@ location ^~ /salainenhakukone/ {
                 <li>Both names point to the same IP address. Nginx chooses the site by the name the browser sends (<code>server_name</code>), so each name shows its own page from its own folder.</li>
                 <li>The new sites are separate files in <code>sites-available</code>, enabled with a symlink in <code>sites-enabled</code>. The existing <code>default</code> site still has <code>default_server</code>, so requests that use the plain IP address still get the pages of weeks 1–6.</li>
                 <li>The <code>fip-…kaj.poutavm.fi</code> name is created by CSC for every floating IP, so it needed no DNS setup.</li>
+                <li>A separate default server for port 443 (<code>ssl_reject_handshake on</code>) refuses HTTPS for any other name. Without it, <code>https://fip-…</code> showed the srv047 site with a certificate for the wrong name, and browsers that try HTTPS first showed a warning instead of falling back to the HTTP site.</li>
             </ul>
         </div>
 

@@ -37,3 +37,7 @@ sudo docker run -d --name searxng --restart unless-stopped \
 
 The Nginx files are installed in `/etc/nginx/sites-available/` and enabled with a symlink in
 `sites-enabled/`. The existing `default` site is unchanged, so the plain IP address still serves weeks 1–6.
+
+`nginx/reject-unknown-https.conf` is the default server for port 443. It refuses the TLS handshake for
+any name other than `srv047.dyn.oulu.net`, so `https://fip-…` or `https://<IP>` fail cleanly instead of
+showing the srv047 site with a certificate for the wrong name.
