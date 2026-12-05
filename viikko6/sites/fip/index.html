@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>fip-195-148-21-192.kaj.poutavm.fi</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 48px 16px; background: #0d1117; color: #c9d1d9; font-family: "JetBrains Mono", monospace; font-size: 15px; line-height: 1.6; font-variant-ligatures: none; }
+        h1 { margin: 0; font-size: 30px; line-height: 1.2; color: #f0f6fc; }
+        a { color: #58a6ff; }
+        p { margin: 0; }
+        code { color: #f0f6fc; background: #161b22; padding: 1px 6px; border-radius: 4px; overflow-wrap: anywhere; }
+        .window { max-width: 860px; margin: 0 auto; border: 1px solid #30363d; border-radius: 12px; overflow: hidden; }
+        .titlebar { background: #202020; height: 46px; padding: 0 0 0 8px; display: flex; align-items: flex-end; gap: 4px; user-select: none; }
+        .tab { background: #0d1117; color: #f0f0f0; height: 38px; padding: 0 12px; border-radius: 8px 8px 0 0; display: flex; align-items: center; gap: 10px; font-family: "Segoe UI", system-ui, sans-serif; font-size: 13px; width: 320px; min-width: 0; }
+        .tab-icon { flex-shrink: 0; width: 18px; height: 18px; border-radius: 4px; background: #2d2d2d; color: #f0f0f0; font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+        .tab-title { flex-grow: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tab-close { color: #a0a0a0; font-size: 12px; }
+        .tab-actions { height: 38px; display: flex; align-items: center; gap: 18px; padding: 0 12px; color: #c0c0c0; font-family: "Segoe UI", system-ui, sans-serif; font-size: 18px; }
+        .tab-actions .chevron { font-size: 12px; }
+        .win-controls { margin-left: auto; align-self: stretch; display: flex; }
+        .win-controls span { width: 46px; display: flex; align-items: center; justify-content: center; color: #c0c0c0; font-family: "Segoe UI", system-ui, sans-serif; font-size: 14px; }
+        .win-controls span:hover { background: #333333; }
+        .win-controls .close:hover { background: #c42b1c; color: #ffffff; }
+        .content { padding: 28px; }
+        .block { margin-bottom: 30px; }
+        .prompt { display: block; color: #58a6ff; margin-bottom: 6px; }
+        .comment { color: #8b949e; }
+        .key { color: #d29922; }
+        .OK { color: #58a6ff; font-weight: 700; }
+        .pending { color: #f85149; font-weight: 700; }
+        .cursor { color: #58a6ff; animation: blink 1s steps(1) infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+        pre { margin: 0; font-family: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+        pre.output { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 12px 14px; font-size: 13px; line-height: 1.5; overflow-x: auto; }
+        .header { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+        .header img { width: 110px; height: auto; }
+        .shot { display: block; max-width: 100%; height: auto; border: 1px solid #30363d; border-radius: 8px; margin-top: 4px; }
+        ul { margin: 0; padding-left: 20px; }
+        li { margin-bottom: 8px; }
+        .table-wrap { overflow-x: auto; margin-top: 10px; }
+        table { border-collapse: collapse; }
+        th, td { border: 1px solid #30363d; padding: 6px 12px; text-align: left; vertical-align: top; }
+        th { color: #d29922; }
+        .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+        .link { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; border-radius: 10px; text-decoration: none; color: #c9d1d9; transition: transform 0.15s; }
+        .link:hover { transform: translateY(-2px); }
+        .link .label { font-size: 16px; font-weight: 700; }
+        .link .sub { font-size: 13px; }
+        .link.github { border: 1px solid #58a6ff; background: #0f1a12; }
+        .link.github .label { color: #58a6ff; }
+        .link.search { border: 1px solid #d29922; background: #1d170b; }
+        .link.search .label { color: #d29922; }
+        .link.week { border: 1px solid #58a6ff; background: #0d1626; }
+        .link.week .label { color: #58a6ff; }
+        @media (max-width: 600px) {
+            body { padding: 16px; }
+            .content { padding: 18px; }
+            .tab { width: auto; flex: 1; }
+            .tab-actions, .win-controls span:not(.close) { display: none; }
+            h1 { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+<div class="window">
+    <div class="titlebar">
+        <div class="tab">
+            <span class="tab-icon">&gt;_</span>
+            <span class="tab-title">www-data@fip: /var/www/fip</span>
+            <span class="tab-close">✕</span>
+        </div>
+        <div class="tab-actions">
+            <span>+</span>
+            <span class="chevron">⌄</span>
+        </div>
+        <div class="win-controls">
+            <span>─</span>
+            <span>☐</span>
+            <span class="close">✕</span>
+        </div>
+    </div>
+    <div class="content">
+        <div class="block">
+            <span class="prompt">$ cat README</span>
+            <h1>fip-195-148-21-192.kaj.poutavm.fi</h1>
+            <span class="comment"># Virtual host 2 · plain HTTP</span>
+        </div>
+        <div class="block">
+            <span class="prompt">$ man this-site</span>
+            <ul>
+                <li>This is the second virtual host on the same server and the same IP address. Its document root is <code>/var/www/fip</code>.</li>
+                <li>CSC creates a DNS name in the form <code>fip-&lt;ip&gt;.kaj.poutavm.fi</code> for every floating IP, so this name needed no setup.</li>
+                <li>This site is served over plain HTTP only. Nginx chooses the site by the name the browser asks for (<code>server_name</code>), so this page and <code>srv047.dyn.oulu.net</code> show different content although they share one IP.</li>
+            </ul>
+        </div>
+
+        <div class="block">
+            <span class="prompt">$ ls links/</span>
+            <div class="links">
+                <a class="link github" href="https://srv047.dyn.oulu.net/">
+                    <span class="label">Virtual host 1 -&gt;</span>
+                    <span class="sub">srv047.dyn.oulu.net (HTTPS)</span>
+                </a>
+                <a class="link week" href="http://195.148.21.192/viikko6/">
+                    <span class="label">Week 6 page -&gt;</span>
+                    <span class="sub">Documentation</span>
+                </a>
+            </div>
+        </div>
+
+        <span class="prompt">$ <span class="cursor">█</span></span>
+    </div>
+</div>
+</body>
+</html>
