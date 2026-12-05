@@ -104,9 +104,13 @@
                     <span class="label">Source code -&gt;</span>
                     <span class="sub">Week 6 on GitHub</span>
                 </a>
-                <a class="link week" href="/viikko5/">
-                    <span class="label">&lt;- Week 5 page</span>
-                    <span class="sub">LLM chat</span>
+                <a class="link week" href="https://srv047.dyn.oulu.net/">
+                    <span class="label">Virtual host 1 -&gt;</span>
+                    <span class="sub">srv047.dyn.oulu.net (HTTPS)</span>
+                </a>
+                <a class="link week" href="http://fip-195-148-21-192.kaj.poutavm.fi/">
+                    <span class="label">Virtual host 2 -&gt;</span>
+                    <span class="sub">fip-…kaj.poutavm.fi (HTTP)</span>
                 </a>
             </div>
         </div>
@@ -174,12 +178,28 @@ location ^~ /salainenhakukone/ {
 
         <div class="block">
             <span class="prompt">$ man dns-and-https</span>
-            <p class="pending">TODO</p>
+            <ul>
+                <li><span class="key">DNS name:</span> I reserved <code>srv047.dyn.oulu.net</code> from the course list. The <code>*.dyn.oulu.net</code> names are hosted on Hurricane Electric's name servers, and each name has its own update key. I pointed the name to the server with one request: <code>curl https://dyn.dns.he.net/nic/update -d hostname=srv047.dyn.oulu.net -d password=… -d myip=195.148.21.192</code>, which answered <code>good 195.148.21.192</code>. The key was typed in with <code>read -s</code>, so it is not in the shell history or in this repository.</li>
+                <li><span class="key">Certificate:</span> the school's wildcard certificate for <code>*.dyn.oulu.net</code> (Let's Encrypt, valid until 23 Feb 2027) is installed in <code>/etc/ssl/dyn.oulu.net/</code>. The certificate file is <code>644</code>, but the private key is <code>600 root:root</code>, because only Nginx's master process (root) needs to read it. I checked that the key and the certificate belong together by comparing the SHA-256 of their public keys.</li>
+                <li><span class="key">Firewall:</span> I added a rule for TCP port 443 to the <code>web</code> security group in cPouta, next to the existing rules for 22 and 80.</li>
+            </ul>
         </div>
 
         <div class="block">
             <span class="prompt">$ man virtual-hosts</span>
-            <p class="pending">TODO</p>
+            <div class="table-wrap">
+            <table>
+                <tr><th>Name</th><th>Protocol</th><th>Document root</th><th>Nginx file</th></tr>
+                <tr><td><a href="https://srv047.dyn.oulu.net/">srv047.dyn.oulu.net</a></td><td>HTTP and HTTPS</td><td><code>/var/www/srv047</code></td><td><code>sites-available/srv047</code></td></tr>
+                <tr><td><a href="http://fip-195-148-21-192.kaj.poutavm.fi/">fip-195-148-21-192.kaj.poutavm.fi</a></td><td>HTTP</td><td><code>/var/www/fip</code></td><td><code>sites-available/fip</code></td></tr>
+                <tr><td>195.148.21.192 (IP only)</td><td>HTTP</td><td><code>/var/www/html</code></td><td><code>sites-available/default</code> (unchanged)</td></tr>
+            </table>
+            </div>
+            <ul style="margin-top: 12px;">
+                <li>Both names point to the same IP address. Nginx chooses the site by the name the browser sends (<code>server_name</code>), so each name shows its own page from its own folder.</li>
+                <li>The new sites are separate files in <code>sites-available</code>, enabled with a symlink in <code>sites-enabled</code>. The existing <code>default</code> site still has <code>default_server</code>, so requests that use the plain IP address still get the pages of weeks 1–6.</li>
+                <li>The <code>fip-…kaj.poutavm.fi</code> name is created by CSC for every floating IP, so it needed no DNS setup.</li>
+            </ul>
         </div>
 
         <div class="block">
@@ -190,9 +210,10 @@ location ^~ /salainenhakukone/ {
                 <tr><td>Container running</td><td><code>docker ps</code> shows <code>searxng</code> as <code>Up</code> with the port bound to <code>127.0.0.1:8080</code>. <span class="OK">OK</span></td></tr>
                 <tr><td>Reverse proxy</td><td><code>http://195.148.21.192/salainenhakukone</code> redirects to <code>/salainenhakukone/</code>, the page loads with its styles, and a search for "Linux nginx reverse proxy" returned results in about one second. <span class="OK">OK</span></td></tr>
                 <tr><td>Earlier weeks</td><td><code>/viikko5/</code> still returned 200 after the Nginx change. <span class="OK">OK</span></td></tr>
-                <tr><td>http://srvXXX.dyn.oulu.net</td><td class="pending">TODO</td></tr>
-                <tr><td>https://srvXXX.dyn.oulu.net</td><td class="pending">TODO</td></tr>
-                <tr><td>Two names, different sites</td><td class="pending">TODO</td></tr>
+                <tr><td>DNS</td><td><code>host srv047.dyn.oulu.net ns1.he.net</code> returned <code>195.148.21.192</code> right after the update. Other resolvers showed the old address until their cache expired. <span class="OK">OK</span></td></tr>
+                <tr><td>http://srv047.dyn.oulu.net</td><td>Returned the srv047 page. <span class="OK">OK</span></td></tr>
+                <tr><td>https://srv047.dyn.oulu.net</td><td>Returned the same page over HTTPS, and curl accepted the certificate without errors. <span class="OK">OK</span></td></tr>
+                <tr><td>Two names, different sites</td><td><code>srv047.dyn.oulu.net</code> shows "Virtual host 1" from <code>/var/www/srv047</code>, and <code>fip-195-148-21-192.kaj.poutavm.fi</code> shows "Virtual host 2" from <code>/var/www/fip</code>. <code>/viikko5/</code> on the IP address still returned 200. <span class="OK">OK</span></td></tr>
             </table>
             </div>
         </div>

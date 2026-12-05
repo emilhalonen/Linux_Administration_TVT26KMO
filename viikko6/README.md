@@ -23,3 +23,17 @@ sudo docker run -d --name searxng --restart unless-stopped \
 | `index.html` | Week 6 page, copied to `/var/www/html/viikko6/` |
 | `docker-ps.png`, `docker-stats.png` | Screenshots of the running container |
 | `nginx/searxng.conf` | Nginx snippet, installed as `/etc/nginx/snippets/searxng.conf` and included in the default site |
+
+## Task B: DNS name, HTTPS and two virtual hosts
+
+- `srv047.dyn.oulu.net` points to the server (Hurricane Electric dynamic DNS update).
+- The school's wildcard certificate `*.dyn.oulu.net` is in `/etc/ssl/dyn.oulu.net/` (key mode 600, root only). Neither the certificate key nor the DNS update key is stored in this repository.
+- TCP port 443 is open in the cPouta `web` security group.
+
+| Name | Protocol | Document root | Files in this folder |
+|---|---|---|---|
+| https://srv047.dyn.oulu.net/ | HTTP + HTTPS | `/var/www/srv047` | `nginx/srv047.conf`, `sites/srv047/index.html` |
+| http://fip-195-148-21-192.kaj.poutavm.fi/ | HTTP | `/var/www/fip` | `nginx/fip.conf`, `sites/fip/index.html` |
+
+The Nginx files are installed in `/etc/nginx/sites-available/` and enabled with a symlink in
+`sites-enabled/`. The existing `default` site is unchanged, so the plain IP address still serves weeks 1–6.
