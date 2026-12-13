@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 7 / Task B: nftables</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 48px 16px; background: #0d1117; color: #c9d1d9; font-family: "JetBrains Mono", monospace; font-size: 15px; line-height: 1.6; font-variant-ligatures: none; }
+        h1 { margin: 0; font-size: 30px; line-height: 1.2; color: #f0f6fc; }
+        a { color: #58a6ff; }
+        p { margin: 0; }
+        code { color: #f0f6fc; background: #161b22; padding: 1px 6px; border-radius: 4px; overflow-wrap: anywhere; }
+        .window { max-width: 860px; margin: 0 auto; border: 1px solid #30363d; border-radius: 12px; overflow: hidden; }
+        .titlebar { background: #202020; height: 46px; padding: 0 0 0 8px; display: flex; align-items: flex-end; gap: 4px; user-select: none; }
+        .tab { background: #0d1117; color: #f0f0f0; height: 38px; padding: 0 12px; border-radius: 8px 8px 0 0; display: flex; align-items: center; gap: 10px; font-family: "Segoe UI", system-ui, sans-serif; font-size: 13px; width: 320px; min-width: 0; }
+        .tab-icon { flex-shrink: 0; width: 18px; height: 18px; border-radius: 4px; background: #2d2d2d; color: #f0f0f0; font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+        .tab-title { flex-grow: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tab-close { color: #a0a0a0; font-size: 12px; }
+        .tab-actions { height: 38px; display: flex; align-items: center; gap: 18px; padding: 0 12px; color: #c0c0c0; font-family: "Segoe UI", system-ui, sans-serif; font-size: 18px; }
+        .tab-actions .chevron { font-size: 12px; }
+        .win-controls { margin-left: auto; align-self: stretch; display: flex; }
+        .win-controls span { width: 46px; display: flex; align-items: center; justify-content: center; color: #c0c0c0; font-family: "Segoe UI", system-ui, sans-serif; font-size: 14px; }
+        .win-controls span:hover { background: #333333; }
+        .win-controls .close:hover { background: #c42b1c; color: #ffffff; }
+        .content { padding: 28px; }
+        .block { margin-bottom: 30px; }
+        .prompt { display: block; color: #3fb950; margin-bottom: 6px; }
+        .comment { color: #8b949e; }
+        .key { color: #d29922; }
+        .OK { color: #3fb950; font-weight: 700; }
+        .pending { color: #f85149; font-weight: 700; }
+        .cursor { color: #3fb950; animation: blink 1s steps(1) infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+        pre { margin: 0; font-family: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+        pre.output { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 12px 14px; font-size: 13px; line-height: 1.5; overflow-x: auto; }
+        .header { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+        .header img { width: 110px; height: auto; }
+        .shot { display: block; max-width: 100%; height: auto; border: 1px solid #30363d; border-radius: 8px; margin-top: 4px; }
+        ul { margin: 0; padding-left: 20px; }
+        li { margin-bottom: 8px; }
+        .table-wrap { overflow-x: auto; margin-top: 10px; }
+        table { border-collapse: collapse; }
+        th, td { border: 1px solid #30363d; padding: 6px 12px; text-align: left; vertical-align: top; }
+        th { color: #d29922; }
+        .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+        .link { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; border-radius: 10px; text-decoration: none; color: #c9d1d9; transition: transform 0.15s; }
+        .link:hover { transform: translateY(-2px); }
+        .link .label { font-size: 16px; font-weight: 700; }
+        .link .sub { font-size: 13px; }
+        .link.github { border: 1px solid #3fb950; background: #0f1a12; }
+        .link.github .label { color: #3fb950; }
+        .link.search { border: 1px solid #d29922; background: #1d170b; }
+        .link.search .label { color: #d29922; }
+        .link.week { border: 1px solid #58a6ff; background: #0d1626; }
+        .link.week .label { color: #58a6ff; }
+        @media (max-width: 600px) {
+            body { padding: 16px; }
+            .content { padding: 18px; }
+            .tab { width: auto; flex: 1; }
+            .tab-actions, .win-controls span:not(.close) { display: none; }
+            h1 { font-size: 24px; }
+        }
+            .cap { display: block; color: #8b949e; font-size: 13px; margin: 6px 0 22px; }
+        .step { color: #d29922; font-weight: 700; }
+        .bad { color: #f85149; font-weight: 700; }
+        h2 { font-size: 18px; color: #f0f6fc; margin: 0 0 10px; }
+        .back { display: inline-block; margin-bottom: 22px; }
+        .sources li { margin-bottom: 4px; font-size: 13px; }
+        .card { border: 1px solid #30363d; border-radius: 10px; padding: 18px 20px; margin-bottom: 30px; }
+        .card h2 { color: #d29922; }
+        .card .meta { color: #8b949e; font-size: 13px; margin-bottom: 14px; display: block; }
+        .card p + p { margin-top: 10px; }
+    </style>
+
+</head>
+<body>
+<div class="window">
+    <div class="titlebar">
+        <div class="tab">
+            <span class="tab-icon">&gt;_</span>
+            <span class="tab-title">firewall@server-a: ~/viikko7/nftables</span>
+            <span class="tab-close">✕</span>
+        </div>
+        <div class="tab-actions">
+            <span>+</span>
+            <span class="chevron">⌄</span>
+        </div>
+        <div class="win-controls">
+            <span>─</span>
+            <span>☐</span>
+            <span class="close">✕</span>
+        </div>
+    </div>
+    <div class="content">
+        <a class="back" href="/viikko7/">&lt;- back to week 7</a>
+        <div class="block header">
+            <img src="/tux.svg" alt="Tux, the Linux mascot">
+            <div>
+                <span class="prompt">$ cat README</span>
+                <h1>Task B: nftables firewall</h1>
+                <span class="comment"># server A protected · tested from server B</span>
+            </div>
+        </div>
+
+        <div class="block">
+            <span class="prompt">$ man setup</span>
+            <div class="table-wrap"><table>
+<tr><th>Server</th><th>Role</th><th>Address</th></tr>
+<tr><td>A (week2)</td><td>protected server: Nginx, Python test server on 8080, SearXNG, MySQL</td><td>195.148.21.192</td></tr>
+<tr><td>B (server-b)</td><td>test machine: nmap, curl, tcpdump, socat</td><td>128.214.255.14</td></tr>
+</table></div>
+            <p style="margin-bottom: 12px;">&nbsp;</p>
+            <ul>
+                <li>Before changing any rules I set a password for the console user and logged in through the cPouta web console, so I could fix the server even if SSH stopped working.</li>
+                <li>In the cPouta security group I opened TCP 8080, TCP 9090 and ICMP only from server B. On server B I opened TCP 8000 only from server A.</li>
+                <li>My server also runs SearXNG in Docker (week 6). <code>nft flush ruleset</code> removes Docker's own rules and the SearXNG container uses port 8080, so I stopped the container during the exercise.</li>
+            </ul>
+        </div>
+
+        <div class="block">
+            <span class="prompt">$ cat 1-clean-start.txt</span>
+            <ul>
+                <li>UFW was inactive, the nftables service was disabled and netfilter-persistent was not installed.</li>
+                <li>I saved the old rules (<code>nft list ruleset</code>, <code>iptables-save</code>, <code>ip6tables-save</code>) to my home folder. The only rules were Docker's. There were no iptables-legacy rules (count 0).</li>
+                <li><code>sudo nft flush ruleset</code> removed everything, and <code>nft list ruleset</code> printed nothing.</li>
+            </ul>
+        </div>
+
+        <div class="block">
+            <span class="prompt">$ cat 2-no-firewall.txt</span>
+            <a href="b2-nmap-no-firewall.png"><img class="shot" src="b2-nmap-no-firewall.png" alt="Without a firewall: ping works, Nginx answers 200, the Python server answers, and nmap shows 22, 80, 443 and 8080 as open. 443 is open because of the week 6 HTTPS site. 9090 is closed because nothing listens there." loading="lazy"></a>
+            <span class="cap">Without a firewall: ping works, Nginx answers 200, the Python server answers, and nmap shows 22, 80, 443 and 8080 as open. 443 is open because of the week 6 HTTPS site. 9090 is closed because nothing listens there.</span>
+        </div>
+
+        <div class="block">
+            <span class="prompt">$ cat 3-first-firewall.txt</span>
+            <p style="margin-bottom: 12px;">The first ruleset allows loopback, SSH, established connections, ICMP and DHCP replies. Everything else is counted and dropped (<code>policy drop</code> plus a final <code>counter drop</code>).</p>
+            <a href="b3-1-ruleset.png"><img class="shot" src="b3-1-ruleset.png" alt="nft -a list ruleset: the firewall is active. Each rule has a handle number." loading="lazy"></a>
+            <span class="cap">nft -a list ruleset: the firewall is active. Each rule has a handle number.</span>
+            <a href="b3-2-nmap-firewall.png"><img class="shot" src="b3-2-nmap-firewall.png" alt="From server B: only 22 is open. The others are filtered, which means the packets get no answer at all. Ping still works." loading="lazy"></a>
+            <span class="cap">From server B: only 22 is open. The others are filtered, which means the packets get no answer at all. Ping still works.</span>
+        </div>
+
+        <div class="block">
+            <span class="prompt">$ cat 4-add-remove.txt</span>
+            <a href="b4-1-http-allowed.png"><img class="shot" src="b4-1-http-allowed.png" alt="nft insert adds an HTTP rule to the top of the chain (handle 13). Its counter shows that the curl test from B passed through it." loading="lazy"></a>
+            <span class="cap">nft insert adds an HTTP rule to the top of the chain (handle 13). Its counter shows that the curl test from B passed through it.</span>
+            <a href="b4-2-http-blocked.png"><img class="shot" src="b4-2-http-blocked.png" alt="After deleting handle 13, curl from B gets no answer: HTTP code 000 and exit code 28 (timeout)." loading="lazy"></a>
+            <span class="cap">After deleting handle 13, curl from B gets no answer: HTTP code 000 and exit code 28 (timeout).</span>
+            <p style="margin-bottom: 12px;">Then I added the same rule with <code>nft add</code>. It went to the end of the chain, after the final <code>counter drop</code>, so packets never reached it and HTTP was still blocked. The order of the rules matters.</p>
+        </div>
+
+        <div class="block">
+            <span class="prompt">$ cat 5-source-ip.txt</span>
+            <a href="b5-1-8080-allowed-from-b.png"><img class="shot" src="b5-1-8080-allowed-from-b.png" alt="Rule ip saddr 128.214.255.14 tcp dport 8080 accept: server B gets an answer from port 8080." loading="lazy"></a>
+            <span class="cap">Rule ip saddr 128.214.255.14 tcp dport 8080 accept: server B gets an answer from port 8080.</span>
+            <a href="b5-2-8080-wrong-source.png"><img class="shot" src="b5-2-8080-wrong-source.png" alt="The same rule with a wrong address (192.0.2.123) blocks B: the connection times out after 5 seconds." loading="lazy"></a>
+            <span class="cap">The same rule with a wrong address (192.0.2.123) blocks B: the connection times out after 5 seconds.</span>
+            <p style="margin-bottom: 12px;">A rule for the whole subnet <code>128.214.255.0/24</code> also let B in. Server B has the internal address 192.168.1.118, but cPouta's router changes it to the public address, so server A sees the connection coming from 128.214.255.14.</p>
+        </div>
+
+        <div class="block">
+            <span class="prompt">$ cat 6-drop-vs-reject.txt</span>
+            <div class="table-wrap"><table>
+<tr><th></th><th>DROP</th><th>REJECT (tcp reset)</th></tr>
+<tr><td>Answer</td><td>none</td><td>TCP RST</td></tr>
+<tr><td>curl</td><td>timeout after about 5 s</td><td>"Couldn't connect" after 1 ms</td></tr>
+<tr><td>nmap</td><td>filtered</td><td>closed</td></tr>
+</table></div>
+            <p style="margin-bottom: 12px;">&nbsp;</p>
+            <a href="b6-1-drop-timeout.png"><img class="shot" src="b6-1-drop-timeout.png" alt="DROP: curl waits until the timeout, real 0m5.598s." loading="lazy"></a>
+            <span class="cap">DROP: curl waits until the timeout, real 0m5.598s.</span>
+            <a href="b6-2-reject-tcpdump.png"><img class="shot" src="b6-2-reject-tcpdump.png" alt="tcpdump on B: with DROP, B sends the SYN packet five times and gets no answer. With REJECT, server A answers 1 ms later with Flags [R.], a TCP reset." loading="lazy"></a>
+            <span class="cap">tcpdump on B: with DROP, B sends the SYN packet five times and gets no answer. With REJECT, server A answers 1 ms later with Flags [R.], a TCP reset.</span>
+            <a href="b6-3-reject-curl.png"><img class="shot" src="b6-3-reject-curl.png" alt="REJECT: curl fails immediately, real 0m0.007s." loading="lazy"></a>
+            <span class="cap">REJECT: curl fails immediately, real 0m0.007s.</span>
+            <p style="margin-bottom: 12px;">DROP hides the port better and slows down scanners. REJECT is friendlier for legitimate users, because their programs do not have to wait for a timeout.</p>
+        </div>
+
+        <div class="block">
+            <span class="prompt">$ cat 7-conntrack.txt</span>
+            <a href="b7-1-conntrack.png"><img class="shot" src="b7-1-conntrack.png" alt="conntrack -L shows tracked connections, for example my SSH session and the MySQL replication from server B (192.168.1.118 -&gt; 3306). conntrack -E caught a new SSH connection going through NEW, ESTABLISHED and TIME_WAIT. It came from 2.57.121.25, which is an SSH bot from the internet, not from me. This is a good reason to allow only key login in SSH." loading="lazy"></a>
+            <span class="cap">conntrack -L shows tracked connections, for example my SSH session and the MySQL replication from server B (192.168.1.118 -> 3306). conntrack -E caught a new SSH connection going through NEW, ESTABLISHED and TIME_WAIT. It came from 2.57.121.25, which is an SSH bot from the internet, not from me. This is a good reason to allow only key login in SSH.</span>
+            <p style="margin-bottom: 12px;">In the next test server A is the client and connects to a test web server on B port 8000.</p>
+            <a href="b7-2-before.png"><img class="shot" src="b7-2-before.png" alt="Before: curl to B:8000 works. The rule ct state established,related is handle 6." loading="lazy"></a>
+            <span class="cap">Before: curl to B:8000 works. The rule ct state established,related is handle 6.</span>
+            <a href="b7-3-after-delete.png"><img class="shot" src="b7-3-after-delete.png" alt="After deleting handle 6: the outgoing SYN is allowed, but the SYN/ACK reply from B is dropped in the input chain, so curl times out." loading="lazy"></a>
+            <span class="cap">After deleting handle 6: the outgoing SYN is allowed, but the SYN/ACK reply from B is dropped in the input chain, so curl times out.</span>
+            <a href="b7-4-restored.png"><img class="shot" src="b7-4-restored.png" alt="After loading the configuration again, the connection works." loading="lazy"></a>
+            <span class="cap">After loading the configuration again, the connection works.</span>
+            <p style="margin-bottom: 12px;">This shows why a stateful firewall needs the established rule. Without it, answers to my own connections would be blocked.</p>
+        </div>
+
+        <div class="block">
+            <span class="prompt">$ cat 8-counters-and-log.txt</span>
+            <a href="b8-1-counters-before.png"><img class="shot" src="b8-1-counters-before.png" alt="Counters right after loading the configuration." loading="lazy"></a>
+            <span class="cap">Counters right after loading the configuration.</span>
+            <a href="b8-2-scan-from-b.png"><img class="shot" src="b8-2-scan-from-b.png" alt="From B: ping, an SSH test with nc and a scan of four ports." loading="lazy"></a>
+            <span class="cap">From B: ping, an SSH test with nc and a scan of four ports.</span>
+            <a href="b8-3-counters-after.png"><img class="shot" src="b8-3-counters-after.png" alt="After: the SSH, established and final drop counters (8 packets, from the scan of ports 80, 8080 and 9090) have grown. ICMP shows only 1 packet, because the next three pings already belonged to the same tracked connection and were accepted by the established rule." loading="lazy"></a>
+            <span class="cap">After: the SSH, established and final drop counters (8 packets, from the scan of ports 80, 8080 and 9090) have grown. ICMP shows only 1 packet, because the next three pings already belonged to the same tracked connection and were accepted by the established rule.</span>
+            <p style="margin-bottom: 12px;">I added a log rule just before the final drop: <code>limit rate 5/second burst 10 packets log prefix "NFT-DROP: "</code>. Then server B scanned ports 1-1000.</p>
+            <a href="b8-4-log.png"><img class="shot" src="b8-4-log.png" alt="The kernel log shows NFT-DROP lines from 128.214.255.14 to ports 443 and 80 with the SYN flag. There are only a few lines because of the rate limit. The limit applies only to logging, and all packets are still dropped." loading="lazy"></a>
+            <span class="cap">The kernel log shows NFT-DROP lines from 128.214.255.14 to ports 443 and 80 with the SYN flag. There are only a few lines because of the rate limit. The limit applies only to logging, and all packets are still dropped.</span>
+        </div>
+
+        <div class="block">
+            <span class="prompt">$ cat 9-persistence.txt</span>
+            <a href="b9-1-nftables-enabled.png"><img class="shot" src="b9-1-nftables-enabled.png" alt="The nftables service is enabled. It loads /etc/nftables.conf at boot and then exits, so active (exited) is correct." loading="lazy"></a>
+            <span class="cap">The nftables service is enabled. It loads /etc/nftables.conf at boot and then exits, so active (exited) is correct.</span>
+            <a href="b9-2-after-reboot.png"><img class="shot" src="b9-2-after-reboot.png" alt="After sudo reboot the rules were loaded again. The same check also shows that the AppArmor profile from Task A came back." loading="lazy"></a>
+            <span class="cap">After sudo reboot the rules were loaded again. The same check also shows that the AppArmor profile from Task A came back.</span>
+        </div>
+
+        <div class="block">
+            <span class="prompt">$ cat /etc/nftables.conf   # 10. final configuration</span>
+<pre class="output">#!/usr/sbin/nft -f
+
+table inet firewall
+delete table inet firewall
+
+table inet firewall {
+    chain input {
+        type filter hook input priority 0; policy drop;
+
+        iifname "lo" counter accept
+        tcp dport 22 counter accept
+
+        ct state established,related counter accept
+        ct state invalid counter drop
+
+        ip protocol icmp counter accept
+        meta l4proto ipv6-icmp counter accept
+
+        meta nfproto ipv4 udp sport 67 udp dport 68 counter accept
+        meta nfproto ipv6 udp sport 547 udp dport 546 counter accept
+
+        tcp dport { 80, 443 } counter accept
+        ip saddr 128.214.255.14 tcp dport 8080 counter accept
+        ip saddr 192.168.1.118 tcp dport 3306 counter accept
+
+        limit rate 5/second burst 10 packets log prefix "NFT-DROP: "
+        counter drop
+    }
+
+    chain forward {
+        type filter hook forward priority 0; policy drop;
+
+        iifname "docker0" counter accept
+        oifname "docker0" ct state established,related counter accept
+    }
+
+    chain output {
+        type filter hook output priority 0; policy accept;
+    }
+}</pre>
+            <p style="margin-bottom: 12px;">Differences from the guide's example and why:</p>
+            <ul>
+                <li><b>No <code>flush ruleset</code>.</b> The file only recreates its own table <code>inet firewall</code>. Reloading the firewall no longer deletes Docker's tables.</li>
+                <li><b>Forward chain:</b> Docker containers use the bridge <code>docker0</code>, and their traffic goes through the forward chain. Without these two rules SearXNG could not reach search engines. All other forwarded traffic is still dropped.</li>
+                <li><b>MySQL 3306</b> is allowed only from server B's internal address, because the week 2 replication connects to 192.168.1.228:3306.</li>
+                <li>Port 8080 is allowed only from server B's public address, as the task requires. SearXNG listens only on 127.0.0.1:8080, and loopback traffic is allowed anyway.</li>
+            </ul>
+            <p style="margin-bottom: 12px;">&nbsp;</p>
+            <a href="b10-1-final-ruleset.png"><img class="shot" src="b10-1-final-ruleset.png" alt="The final rules. Docker's tables (ip nat, ip filter, ...) exist next to my own table." loading="lazy"></a>
+            <span class="cap">The final rules. Docker's tables (ip nat, ip filter, ...) exist next to my own table.</span>
+            <a href="b10-1b-final-ruleset-end.png"><img class="shot" src="b10-1b-final-ruleset-end.png" alt="End of the listing: the output chain accepts everything." loading="lazy"></a>
+            <span class="cap">End of the listing: the output chain accepts everything.</span>
+            <a href="b10-2-final-tests.png"><img class="shot" src="b10-2-final-tests.png" alt="Final tests from B: 22, 80, 443 and 8080 are open, and 9090 is filtered. HTTP returns 200 and ping works. The UDP test to port 5000 got no answer, because it was dropped. Port 8080 answered with 404 only because the reboot had cleared /tmp, so the test page was gone. The firewall let the request through." loading="lazy"></a>
+            <span class="cap">Final tests from B: 22, 80, 443 and 8080 are open, and 9090 is filtered. HTTP returns 200 and ping works. The UDP test to port 5000 got no answer, because it was dropped. Port 8080 answered with 404 only because the reboot had cleared /tmp, so the test page was gone. The firewall let the request through.</span>
+            <a href="b10-3-replication.png"><img class="shot" src="b10-3-replication.png" alt="MySQL replication on server B works through the new firewall." loading="lazy"></a>
+            <span class="cap">MySQL replication on server B works through the new firewall.</span>
+            <a href="b10-4-after-reboot.png"><img class="shot" src="b10-4-after-reboot.png" alt="After one more reboot: the firewall is loaded first, Docker adds its tables after it, and nftables, Docker, Nginx, the chat app and MySQL are all active. SearXNG started again by itself." loading="lazy"></a>
+            <span class="cap">After one more reboot: the firewall is loaded first, Docker adds its tables after it, and nftables, Docker, Nginx, the chat app and MySQL are all active. SearXNG started again by itself.</span>
+            <div class="table-wrap"><table>
+<tr><th>Test</th><th>Expected</th><th>Result</th></tr>
+<tr><td>New SSH connection</td><td>works</td><td><span class="OK">OK</span></td></tr>
+<tr><td>HTTP 80 / HTTPS 443</td><td>open</td><td><span class="OK">OK</span></td></tr>
+<tr><td>HTTP 8080 from B</td><td>open</td><td><span class="OK">OK</span></td></tr>
+<tr><td>TCP 9090</td><td>filtered</td><td><span class="OK">OK</span></td></tr>
+<tr><td>UDP 5000</td><td>dropped</td><td><span class="OK">OK</span></td></tr>
+<tr><td>Ping</td><td>works</td><td><span class="OK">OK</span></td></tr>
+<tr><td>Rules after reboot</td><td>active</td><td><span class="OK">OK</span></td></tr>
+<tr><td>Weeks 5 and 6 (chat, SearXNG search, vhosts)</td><td>work</td><td><span class="OK">OK</span></td></tr>
+</table></div>
+        </div>
+
+        <div class="block">
+            <span class="prompt">$ <span class="cursor">█</span></span>
+        </div>
+    </div>
+</div>
+</body>
+</html>
