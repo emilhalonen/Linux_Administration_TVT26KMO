@@ -19,4 +19,4 @@ Live pages: http://195.148.21.192/viikko7/
 | `config/nftables.conf` | `/etc/nftables.conf` |
 | `apparmor/`, `nftables/`, `cisa/`, `index.html` | `/var/www/html/viikko7/` |
 
-The final firewall does not use `flush ruleset`. It recreates only its own table, so Docker's rules stay in place. It also allows Docker's bridge in the forward chain (SearXNG from week 6) and MySQL replication from server B (week 2).
+The final firewall does not use `flush ruleset`. It recreates only its own table, so Docker's rules stay in place. It also allows Docker's bridge in the forward chain (SearXNG from week 6) and MySQL replication from server B (week 4).

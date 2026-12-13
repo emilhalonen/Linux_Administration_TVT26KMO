@@ -181,8 +181,8 @@
 
         <div class="block">
             <span class="prompt">$ cat 7-conntrack.txt</span>
-            <a href="b7-1-conntrack.png"><img class="shot" src="b7-1-conntrack.png" alt="conntrack -L shows tracked connections, for example my SSH session and the MySQL replication from server B (192.168.1.118 -&gt; 3306). conntrack -E caught a new SSH connection going through NEW, ESTABLISHED and TIME_WAIT. It came from 2.57.121.25, which is an SSH bot from the internet, not from me. This is a good reason to allow only key login in SSH." loading="lazy"></a>
-            <span class="cap">conntrack -L shows tracked connections, for example my SSH session and the MySQL replication from server B (192.168.1.118 -> 3306). conntrack -E caught a new SSH connection going through NEW, ESTABLISHED and TIME_WAIT. It came from 2.57.121.25, which is an SSH bot from the internet, not from me. This is a good reason to allow only key login in SSH.</span>
+            <a href="b7-1-conntrack.png"><img class="shot" src="b7-1-conntrack.png" alt="conntrack -L shows tracked connections, for example my SSH session (I blurred my own IP address) and the MySQL replication from server B (192.168.1.118 -&gt; 3306). conntrack -E caught a new SSH connection going through NEW, ESTABLISHED and TIME_WAIT. It came from 2.57.121.25, which is an SSH bot from the internet, not from me. This is a good reason to allow only key login in SSH." loading="lazy"></a>
+            <span class="cap">conntrack -L shows tracked connections, for example my SSH session (I blurred my own IP address) and the MySQL replication from server B (192.168.1.118 -> 3306). conntrack -E caught a new SSH connection going through NEW, ESTABLISHED and TIME_WAIT. It came from 2.57.121.25, which is an SSH bot from the internet, not from me. This is a good reason to allow only key login in SSH.</span>
             <p style="margin-bottom: 12px;">In the next test server A is the client and connects to a test web server on B port 8000.</p>
             <a href="b7-2-before.png"><img class="shot" src="b7-2-before.png" alt="Before: curl to B:8000 works. The rule ct state established,related is handle 6." loading="lazy"></a>
             <span class="cap">Before: curl to B:8000 works. The rule ct state established,related is handle 6.</span>
@@ -199,8 +199,8 @@
             <span class="cap">Counters right after loading the configuration.</span>
             <a href="b8-2-scan-from-b.png"><img class="shot" src="b8-2-scan-from-b.png" alt="From B: ping, an SSH test with nc and a scan of four ports." loading="lazy"></a>
             <span class="cap">From B: ping, an SSH test with nc and a scan of four ports.</span>
-            <a href="b8-3-counters-after.png"><img class="shot" src="b8-3-counters-after.png" alt="After: the SSH, established and final drop counters (8 packets, from the scan of ports 80, 8080 and 9090) have grown. ICMP shows only 1 packet, because the next three pings already belonged to the same tracked connection and were accepted by the established rule." loading="lazy"></a>
-            <span class="cap">After: the SSH, established and final drop counters (8 packets, from the scan of ports 80, 8080 and 9090) have grown. ICMP shows only 1 packet, because the next three pings already belonged to the same tracked connection and were accepted by the established rule.</span>
+            <a href="b8-3-counters-after.png"><img class="shot" src="b8-3-counters-after.png" alt="After: the SSH, established and final drop counters (8 packets, mostly from the scan of ports 80, 8080 and 9090) have grown. ICMP shows only 1 packet, because the next three pings already belonged to the same tracked connection and were accepted by the established rule." loading="lazy"></a>
+            <span class="cap">After: the SSH, established and final drop counters (8 packets, mostly from the scan of ports 80, 8080 and 9090) have grown. ICMP shows only 1 packet, because the next three pings already belonged to the same tracked connection and were accepted by the established rule.</span>
             <p style="margin-bottom: 12px;">I added a log rule just before the final drop: <code>limit rate 5/second burst 10 packets log prefix "NFT-DROP: "</code>. Then server B scanned ports 1-1000.</p>
             <a href="b8-4-log.png"><img class="shot" src="b8-4-log.png" alt="The kernel log shows NFT-DROP lines from 128.214.255.14 to ports 443 and 80 with the SYN flag. There are only a few lines because of the rate limit. The limit applies only to logging, and all packets are still dropped." loading="lazy"></a>
             <span class="cap">The kernel log shows NFT-DROP lines from 128.214.255.14 to ports 443 and 80 with the SYN flag. There are only a few lines because of the rate limit. The limit applies only to logging, and all packets are still dropped.</span>
@@ -260,7 +260,7 @@ table inet firewall {
             <ul>
                 <li><b>No <code>flush ruleset</code>.</b> The file only recreates its own table <code>inet firewall</code>. Reloading the firewall no longer deletes Docker's tables.</li>
                 <li><b>Forward chain:</b> Docker containers use the bridge <code>docker0</code>, and their traffic goes through the forward chain. Without these two rules SearXNG could not reach search engines. All other forwarded traffic is still dropped.</li>
-                <li><b>MySQL 3306</b> is allowed only from server B's internal address, because the week 2 replication connects to 192.168.1.228:3306.</li>
+                <li><b>MySQL 3306</b> is allowed only from server B's internal address, because the week 4 replication connects to 192.168.1.228:3306.</li>
                 <li>Port 8080 is allowed only from server B's public address, as the task requires. SearXNG listens only on 127.0.0.1:8080, and loopback traffic is allowed anyway.</li>
             </ul>
             <p style="margin-bottom: 12px;">&nbsp;</p>

@@ -197,8 +197,8 @@ profile tcp-logger {
             <span class="cap">lsattr shows the a attribute. apparmor_parser loads the profile, and the kernel lists it as tcp-logger (enforce).</span>
             <a href="a6-2-server-confined.png"><img class="shot" src="a6-2-server-confined.png" alt="Terminal 1: the server starts normally under the profile." loading="lazy"></a>
             <span class="cap">Terminal 1: the server starts normally under the profile.</span>
-            <a href="a6-3-context-and-test.png"><img class="shot" src="a6-3-context-and-test.png" alt="ps shows the node process with the label tcp-logger (enforce). The two unconfined lines are sudo and aa-exec. The new message is in the log." loading="lazy"></a>
-            <span class="cap">ps shows the node process with the label tcp-logger (enforce). The two unconfined lines are sudo and aa-exec. The new message is in the log.</span>
+            <a href="a6-3-context-and-test.png"><img class="shot" src="a6-3-context-and-test.png" alt="ps shows the node process with the label tcp-logger (enforce). The two unconfined lines are the sudo processes that started it. The new message is in the log." loading="lazy"></a>
+            <span class="cap">ps shows the node process with the label tcp-logger (enforce). The two unconfined lines are the sudo processes that started it. The new message is in the log.</span>
         </div>
 
         <div class="block">
